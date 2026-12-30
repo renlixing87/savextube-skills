@@ -13,6 +13,26 @@ sxt login http://<IP>:8530 -u admin   # 首次登录（密码隐藏输入；启�
 
 > 入口命令是 `sxt`，不是 `sx`。下文所有示例均以 `sxt` 开头。
 
+## 安装与首次配置
+
+使用前先确认 CLI 可用，不要跳过。
+
+1. **检查**：运行 `sxt -v`。找不到命令，或版本低于 `0.1.8`（直播功能需要）时，进入安装。
+2. **安装**（先征得用户同意，这是在用户机器上安装软件）：
+   ```bash
+   pipx install savextube-cli          # 已有则升级: pipx install --force savextube-cli
+   # 没有 pipx 时:
+   python3 -m pip install -U savextube-cli
+   ```
+3. **登录**：向用户询问 SaveXTube 服务地址（例如 `http://nas.local:8530`），然后运行：
+   ```bash
+   sxt login http://<地址>:8530
+   ```
+   用户名和密码由 `sxt login` 交互输入。不要让用户把密码发到聊天里，也不要把密码写进命令行参数。
+4. **验证**：运行 `sxt whoami`，确认已登录到正确的服务。连接失败时检查地址和网络，不要重复执行安装。
+
+配置保存在 `~/.config/savextube/cli.json`。之后的命令直接使用 `sxt`，不需要重复登录，除非出现 `未登录` / `401`。
+
 ## 提交下载 (`dl`)
 
 `dl` 只负责提交一个 URL，返回 `job_id`。任务管理（查看/保存/删除）见下文 `job`。
