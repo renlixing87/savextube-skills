@@ -385,7 +385,15 @@ sxt live session <session_id> --json            # 分段与保存位置
 sxt live stop <id>                              # 停止录制
 ```
 
-录制文件保存在服务端。当前 CLI 只能通过 `live session` 查看保存路径，还不能把录制文件取回本机；需要取回时告诉用户去 Web 页面下载。
+录制文件保存在服务端。取回方式：
+
+```bash
+sxt live session <session_id> --json                   # 从 history_id 字段拿到历史记录 ID
+sxt his video save <history_id> -o ~/Downloads/        # 取回整段录制
+sxt his video save <history_id> --file 1 -o ~/Downloads/  # 只取某一段（序号从 0 开始）
+```
+
+只有录制结束后才有 `history_id`，录制中的会话无法取回；此时告诉用户等录制结束再取。
 
 ### 微信机器人扫码登录
 
