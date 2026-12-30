@@ -1,6 +1,6 @@
 ---
 name: savextube
-description: Use when user sends a video or audio URL (YouTube, Bilibili, Douyin, Instagram, X/Twitter, Apple Music, magnet link, etc.) and wants it downloaded to NAS, or needs to retry/cancel downloads, transcribe media, summarize transcripts, generate mind maps, or manage jobs, history, subscriptions, access keys, settings, cookies, Telegram sessions, WeChat bots, logs, or monitoring. Triggers on "下载", "保存到NAS", "下载状态", "重试下载", "取消下载", "转文字", "转写", "总结", "脑图", "导入cookie", "订阅", or any media link.
+description: Use when user sends a video or audio URL (YouTube, Bilibili, Douyin, Instagram, X/Twitter, magnet link, etc.) and wants it downloaded to NAS, or needs to retry/cancel downloads, transcribe media, summarize transcripts, generate mind maps, record live streams, or manage jobs, history, subscriptions, access keys, settings, cookies, Telegram sessions, WeChat bots, logs, or monitoring. Triggers on "下载", "保存到NAS", "下载状态", "重试下载", "取消下载", "转文字", "转写", "总结", "脑图", "导入cookie", "订阅", "直播录制", "录播", or any media link.
 ---
 
 # SaveXTube CLI (`sxt`)
@@ -62,7 +62,7 @@ sxt job del --all --yes                # 清空队列
 sxt his list
 sxt his list --status done --platform bilibili --limit 20
 sxt his list --search 关键词
-sxt his list --type music              # 按类型: video/image/music/album/track(=single)/playlist
+sxt his list --type video              # 按类型: video/image/album/track(=single)/playlist
 
 sxt his show <id>                      # id 是数字
 sxt his show <id> --files
@@ -113,6 +113,44 @@ sxt sub del <id> --yes
 ```
 
 平台名支持别名：`b/bili`→Bilibili、`yt/youtube`→YouTube、`x/tw/twitter`→X、`dy/douyin`→Douyin、`tk/tiktok`→TikTok。
+
+## 直播录制 (`live`)
+
+要求 `savextube-cli>=0.1.8`。直播间按平台识别（`bilibili`、`youtube`、`douyin`、`kuaishou`、`xiaohongshu`、`douyu`、`huya`、`weibo`、`tiktok`），录制结果保存到服务端的直播目录，并按直播间分会话、分段。
+
+```bash
+sxt live platforms                     # 支持的平台及检查间隔
+sxt live list                          # 直播间列表
+sxt live list --platform huya --status live
+sxt live list --search 关键词
+
+sxt live add '<直播间URL>'             # 添加直播间（默认开启监控和自动录制）
+sxt live add '<URL>' -n 主播名 -q 720p --segment-minutes 60
+sxt live add '<URL>' --danmaku --nfo   # 录制弹幕、生成 NFO
+sxt live add '<URL>' --audio-only      # 仅录音频
+sxt live add '<URL>' --disabled        # 添加但暂不监控
+
+sxt live set <id> -q source            # 清晰度: source/1080p/720p/480p
+sxt live set <id> --segment-minutes 120
+sxt live set <id> --poll-interval 120  # 检查间隔（秒）
+sxt live set <id> --auto / --no-auto   # 自动录制
+sxt live set <id> --enabled / --no-enabled  # 启停监控
+sxt live set <id> --danmaku / --no-danmaku
+
+sxt live check                         # 检查全部直播间
+sxt live check <id>                    # 检查单个直播间
+sxt live start <id>                    # 立即开始录制
+sxt live stop <id>                     # 停止录制（最后一段合并可能在后台继续）
+sxt live toggle <id>                   # 切换监控启停
+sxt live del <id>                      # 删除直播间（需确认）
+sxt live del <id> --yes
+
+sxt live sessions                      # 录制会话列表
+sxt live sessions --room <id> --limit 20
+sxt live session <session_id>          # 会话详情与分段列表
+```
+
+所有 `live` 命令都支持 `--json`。直播间未开播时 `live start` 会失败并返回 `ROOM_OFFLINE`。
 
 ## 访问密钥 (`key`)
 
@@ -188,7 +226,7 @@ sxt set <platform> cookie               # 查看当前 cookie（含敏感信息�
 sxt set <platform> cookie <file>        # 导入
 ```
 
-平台缩写：`ncm`(网易云) `am`(Apple Music) `qm`(QQ 音乐) `b`(B 站) `yt`(YouTube) `x`(X/Twitter) `dy`(抖音) `ig`(Instagram) `ks`(快手) `wcc`(微信视频号) `ph`(Pornhub) `115`(115 网盘)。
+平台缩写：`b`(B 站) `yt`(YouTube) `x`(X/Twitter) `dy`(抖音) `ig`(Instagram) `ks`(快手) `wcc`(微信视频号) `ph`(Pornhub) `115`(115 网盘)。
 
 ### 微信机器人 (`wcbot`)
 
@@ -209,25 +247,6 @@ sxt set wcbot delete-source on|off                # 发送成功后删 NAS 源�
 ### 平台设置
 
 ```bash
-# 网易云（别名: ncm, netease）
-sxt set ncm get [quality|lyrics|artist-info|cover|dir|album-fmt|song-fmt|lyrics-merge]
-sxt set ncm quality 无损|320k|192k|128k
-sxt set ncm lyrics on|off
-sxt set ncm alias list
-sxt set ncm alias add <歌手> <别名>
-sxt set ncm alias rm <歌手>
-
-# Apple Music（别名: am, applemusic）
-sxt set am get [amdp|decrypt|fetch|region]
-sxt set am amdp on|off
-sxt set am decrypt <host>            # 如 192.168.1.1:10020
-sxt set am fetch <host>              # 如 192.168.1.1:20020
-sxt set am region cn|us|jp|gb
-
-# QQ 音乐（别名: qm, qqmusic）
-sxt set qm get [quality|lyrics|dir|album-fmt|song-fmt]
-sxt set qm quality 无损|320k|192k|128k
-
 # B 站（别名: b, bili）
 sxt set b get [quality|poll|cover|ugc|multi-p|danmaku|subtitles]
 sxt set b quality 2160P|1080P|720P|480P
@@ -340,7 +359,6 @@ sxt set 115 cookie ~/Downloads/115.txt
 ```bash
 sxt set yt mp4 on
 sxt set yt quality 2160P
-sxt set ncm quality 无损
 sxt set b quality 1080P
 sxt set b poll 600
 ```
@@ -354,6 +372,20 @@ sxt set tg api-hash abcd1234
 sxt set tg allow 111111111,222222222
 sxt set tg session +8613812345678     # 交互式生成 session
 ```
+
+### 直播录制
+
+```bash
+sxt live add '<直播间URL>' -n 主播名 -q 720p   # 添加并开始监控（自动录制）
+sxt live list --json                            # 查看状态（status 为 live 表示正在开播）
+sxt live check <id>                             # 立即检查一次
+sxt live start <id>                             # 手动开始录制
+sxt live sessions --room <id> --json            # 查看录制会话
+sxt live session <session_id> --json            # 分段与保存位置
+sxt live stop <id>                              # 停止录制
+```
+
+录制文件保存在服务端。当前 CLI 只能通过 `live session` 查看保存路径，还不能把录制文件取回本机；需要取回时告诉用户去 Web 页面下载。
 
 ### 微信机器人扫码登录
 
